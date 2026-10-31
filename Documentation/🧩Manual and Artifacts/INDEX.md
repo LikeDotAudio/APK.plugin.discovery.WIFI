@@ -8,4 +8,5 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture of PLUGIN.WIFI |
+| [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.WIFI |
 <!-- /wiki:index -->
