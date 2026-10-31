@@ -1,8 +1,7 @@
 // Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
 // MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
-//! `apk-wifi` — this plugin as its own container. The runner connects with
-//! a last will, publishes config.ini and `incoming/api` retained, answers
-//! `outgoing/selftest_run` through `self_test::self_test_json`, keeps the health
-//! file and stops cleanly on SIGTERM; `run_wifi_agent` is the rest.
+//! `apk-wifi` — every Wi-Fi radio on this host and every network it hears,
+//! as its own container (`Plugin-WIFI`). `panels = [wifi]`: each radio
+//! presents its own panel at `APK.audio/System/Gui/Panels/wifi-<key>`.
 
-apk_plugin_runner::main!(token = "wifi", lib = apkaudio_wifi, run = [run_wifi_agent]);
+apk_plugin_runner::main!(token = "wifi", lib = apkaudio_wifi, run = [run_wifi_agent], panels = [wifi]);

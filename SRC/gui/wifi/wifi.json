@@ -1,0 +1,902 @@
+{
+  "WiFi_Radio": {
+    "type": "OcaBin",
+    "id": "50.100.20.7",
+    "geometry": {
+      "anchor": "NSEW"
+    },
+    "behavior": {
+      "overflow_ns": "auto",
+      "overflow_ew": "auto",
+      "fluid_ew": true
+    },
+    "description": {
+      "En": "Wi-Fi — ${name}",
+      "Fr": "Wi-Fi — ${name}",
+      "De": "WLAN — ${name}",
+      "Es": "Wi-Fi — ${name}"
+    },
+    "blocks": {
+      "Radio": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Radio",
+          "Fr": "Radio",
+          "De": "Radio",
+          "Es": "Radio",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "name": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Name",
+              "Fr": "Name",
+              "De": "Name",
+              "Es": "Name"
+            },
+            "value_default": "---",
+            "device_state": "name",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "status": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Status",
+              "Fr": "Status",
+              "De": "Status",
+              "Es": "Status"
+            },
+            "value_default": "---",
+            "device_state": "status",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "mac": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Radio MAC",
+              "Fr": "Radio MAC",
+              "De": "Radio MAC",
+              "Es": "Radio MAC"
+            },
+            "value_default": "---",
+            "device_state": "mac",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "adapter": {
+            "type": "_TextInput",
+            "label": {
+              "En": "PHY",
+              "Fr": "PHY",
+              "De": "PHY",
+              "Es": "PHY"
+            },
+            "value_default": "---",
+            "device_state": "adapter",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "model": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Model",
+              "Fr": "Model",
+              "De": "Model",
+              "Es": "Model"
+            },
+            "value_default": "---",
+            "device_state": "model",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "driver": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Driver",
+              "Fr": "Driver",
+              "De": "Driver",
+              "Es": "Driver"
+            },
+            "value_default": "---",
+            "device_state": "driver",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "bus": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Bus",
+              "Fr": "Bus",
+              "De": "Bus",
+              "Es": "Bus"
+            },
+            "value_default": "---",
+            "device_state": "bus",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "hardware_id": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Hardware ID",
+              "Fr": "Hardware ID",
+              "De": "Hardware ID",
+              "Es": "Hardware ID"
+            },
+            "value_default": "---",
+            "device_state": "hardware_id",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "product": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Product",
+              "Fr": "Product",
+              "De": "Product",
+              "Es": "Product"
+            },
+            "value_default": "---",
+            "device_state": "product",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "bands": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Bands",
+              "Fr": "Bands",
+              "De": "Bands",
+              "Es": "Bands"
+            },
+            "value_default": "---",
+            "device_state": "bands",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "modes": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Modes",
+              "Fr": "Modes",
+              "De": "Modes",
+              "Es": "Modes"
+            },
+            "value_default": "---",
+            "device_state": "modes",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "rfkill": {
+            "type": "_TextInput",
+            "label": {
+              "En": "rfkill",
+              "Fr": "rfkill",
+              "De": "rfkill",
+              "Es": "rfkill"
+            },
+            "value_default": "---",
+            "device_state": "rfkill",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Interface": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Interface",
+          "Fr": "Interface",
+          "De": "Interface",
+          "Es": "Interface",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "interface": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Interface",
+              "Fr": "Interface",
+              "De": "Interface",
+              "Es": "Interface"
+            },
+            "value_default": "---",
+            "device_state": "interface",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "interfaces": {
+            "type": "_TextInput",
+            "label": {
+              "En": "All interfaces",
+              "Fr": "All interfaces",
+              "De": "All interfaces",
+              "Es": "All interfaces"
+            },
+            "value_default": "---",
+            "device_state": "interfaces",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "iface_mac": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Interface MAC",
+              "Fr": "Interface MAC",
+              "De": "Interface MAC",
+              "Es": "Interface MAC"
+            },
+            "value_default": "---",
+            "device_state": "iface_mac",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "mode": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Mode",
+              "Fr": "Mode",
+              "De": "Mode",
+              "Es": "Mode"
+            },
+            "value_default": "---",
+            "device_state": "mode",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "operstate": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Operstate",
+              "Fr": "Operstate",
+              "De": "Operstate",
+              "Es": "Operstate"
+            },
+            "value_default": "---",
+            "device_state": "operstate",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_power_dbm": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX power (dBm)",
+              "Fr": "TX power (dBm)",
+              "De": "TX power (dBm)",
+              "Es": "TX power (dBm)"
+            },
+            "value_default": "---",
+            "device_state": "tx_power_dbm",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Link": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Link",
+          "Fr": "Link",
+          "De": "Link",
+          "Es": "Link",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "ssid": {
+            "type": "_TextInput",
+            "label": {
+              "En": "SSID",
+              "Fr": "SSID",
+              "De": "SSID",
+              "Es": "SSID"
+            },
+            "value_default": "---",
+            "device_state": "ssid",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "bssid": {
+            "type": "_TextInput",
+            "label": {
+              "En": "BSSID",
+              "Fr": "BSSID",
+              "De": "BSSID",
+              "Es": "BSSID"
+            },
+            "value_default": "---",
+            "device_state": "bssid",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "frequency_mhz": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Frequency (MHz)",
+              "Fr": "Frequency (MHz)",
+              "De": "Frequency (MHz)",
+              "Es": "Frequency (MHz)"
+            },
+            "value_default": "---",
+            "device_state": "frequency_mhz",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "channel": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Channel",
+              "Fr": "Channel",
+              "De": "Channel",
+              "Es": "Channel"
+            },
+            "value_default": "---",
+            "device_state": "channel",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "band": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Band",
+              "Fr": "Band",
+              "De": "Band",
+              "Es": "Band"
+            },
+            "value_default": "---",
+            "device_state": "band",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "width": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Width",
+              "Fr": "Width",
+              "De": "Width",
+              "Es": "Width"
+            },
+            "value_default": "---",
+            "device_state": "width",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "signal_dbm": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Signal (dBm)",
+              "Fr": "Signal (dBm)",
+              "De": "Signal (dBm)",
+              "Es": "Signal (dBm)"
+            },
+            "value_default": "---",
+            "device_state": "signal_dbm",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "signal_avg_dbm": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Signal avg (dBm)",
+              "Fr": "Signal avg (dBm)",
+              "De": "Signal avg (dBm)",
+              "Es": "Signal avg (dBm)"
+            },
+            "value_default": "---",
+            "device_state": "signal_avg_dbm",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_bitrate_mbps": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX rate (Mb/s)",
+              "Fr": "TX rate (Mb/s)",
+              "De": "TX rate (Mb/s)",
+              "Es": "TX rate (Mb/s)"
+            },
+            "value_default": "---",
+            "device_state": "tx_bitrate_mbps",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "rx_bitrate_mbps": {
+            "type": "_TextInput",
+            "label": {
+              "En": "RX rate (Mb/s)",
+              "Fr": "RX rate (Mb/s)",
+              "De": "RX rate (Mb/s)",
+              "Es": "RX rate (Mb/s)"
+            },
+            "value_default": "---",
+            "device_state": "rx_bitrate_mbps",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_mcs": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX MCS",
+              "Fr": "TX MCS",
+              "De": "TX MCS",
+              "Es": "TX MCS"
+            },
+            "value_default": "---",
+            "device_state": "tx_mcs",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "connected_s": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Connected (s)",
+              "Fr": "Connected (s)",
+              "De": "Connected (s)",
+              "Es": "Connected (s)"
+            },
+            "value_default": "---",
+            "device_state": "connected_s",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Traffic": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Traffic",
+          "Fr": "Traffic",
+          "De": "Traffic",
+          "Es": "Traffic",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "rx_bytes": {
+            "type": "_TextInput",
+            "label": {
+              "En": "RX bytes",
+              "Fr": "RX bytes",
+              "De": "RX bytes",
+              "Es": "RX bytes"
+            },
+            "value_default": "---",
+            "device_state": "rx_bytes",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_bytes": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX bytes",
+              "Fr": "TX bytes",
+              "De": "TX bytes",
+              "Es": "TX bytes"
+            },
+            "value_default": "---",
+            "device_state": "tx_bytes",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_retries": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX retries",
+              "Fr": "TX retries",
+              "De": "TX retries",
+              "Es": "TX retries"
+            },
+            "value_default": "---",
+            "device_state": "tx_retries",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "tx_failed": {
+            "type": "_TextInput",
+            "label": {
+              "En": "TX failed",
+              "Fr": "TX failed",
+              "De": "TX failed",
+              "Es": "TX failed"
+            },
+            "value_default": "---",
+            "device_state": "tx_failed",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "inactive_ms": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Inactive (ms)",
+              "Fr": "Inactive (ms)",
+              "De": "Inactive (ms)",
+              "Es": "Inactive (ms)"
+            },
+            "value_default": "---",
+            "device_state": "inactive_ms",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Survey": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Survey",
+          "Fr": "Survey",
+          "De": "Survey",
+          "Es": "Survey",
+          "show_label": true
+        },
+        "layout_columns": 2,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "networks_heard": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Networks heard",
+              "Fr": "Networks heard",
+              "De": "Networks heard",
+              "Es": "Networks heard"
+            },
+            "value_default": "---",
+            "device_state": "networks_heard",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "scan": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Scan",
+              "Fr": "Scan",
+              "De": "Scan",
+              "Es": "Scan"
+            },
+            "value_default": "---",
+            "device_state": "scan",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "host": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Host",
+              "Fr": "Host",
+              "De": "Host",
+              "Es": "Host"
+            },
+            "value_default": "---",
+            "device_state": "host",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "last_online": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Last online",
+              "Fr": "Last online",
+              "De": "Last online",
+              "Es": "Last online"
+            },
+            "value_default": "---",
+            "device_state": "last_online",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          },
+          "online_since": {
+            "type": "_TextInput",
+            "label": {
+              "En": "Online since",
+              "Fr": "Online since",
+              "De": "Online since",
+              "Es": "Online since"
+            },
+            "value_default": "---",
+            "device_state": "online_since",
+            "read_only": true,
+            "layout": {
+              "width": "100%",
+              "font": 13
+            }
+          }
+        }
+      },
+      "Controls": {
+        "type": "OcaBlock",
+        "description": {
+          "En": "Controls",
+          "Fr": "Controls",
+          "De": "Controls",
+          "Es": "Controls",
+          "show_label": true
+        },
+        "layout_columns": 3,
+        "layout": {
+          "pady": 4,
+          "sticky": "nsew"
+        },
+        "fields": {
+          "scan": {
+            "type": "_HighVisButton",
+            "device_control": "Scan",
+            "geometry": {
+              "width": 110,
+              "height": 36,
+              "corner_radius": 6
+            },
+            "cosmetics": {
+              "shape": "rect"
+            },
+            "style": {
+              "active": {
+                "text_color": "#3DDC4A",
+                "rim_color": "#FF9900",
+                "inner_bg_color": "#222222",
+                "glow_intensity": 8
+              },
+              "inactive": {
+                "text_color": "#999999",
+                "rim_color": "#555555",
+                "inner_bg_color": "#2a2a2a",
+                "glow_intensity": 0
+              }
+            },
+            "interaction": {
+              "options": {
+                "ON": {
+                  "label": {
+                    "active": {
+                      "text": "SCAN"
+                    }
+                  },
+                  "selected": false
+                },
+                "OFF": {
+                  "label": {
+                    "inactive": {
+                      "text": "SCAN"
+                    }
+                  },
+                  "selected": true
+                }
+              }
+            }
+          },
+          "disconnect": {
+            "type": "_HighVisButton",
+            "device_control": "Disconnect",
+            "geometry": {
+              "width": 110,
+              "height": 36,
+              "corner_radius": 6
+            },
+            "cosmetics": {
+              "shape": "rect"
+            },
+            "style": {
+              "active": {
+                "text_color": "#3DDC4A",
+                "rim_color": "#FF9900",
+                "inner_bg_color": "#222222",
+                "glow_intensity": 8
+              },
+              "inactive": {
+                "text_color": "#999999",
+                "rim_color": "#555555",
+                "inner_bg_color": "#2a2a2a",
+                "glow_intensity": 0
+              }
+            },
+            "interaction": {
+              "options": {
+                "ON": {
+                  "label": {
+                    "active": {
+                      "text": "DISCONNECT"
+                    }
+                  },
+                  "selected": false
+                },
+                "OFF": {
+                  "label": {
+                    "inactive": {
+                      "text": "DISCONNECT"
+                    }
+                  },
+                  "selected": true
+                }
+              }
+            }
+          },
+          "radio": {
+            "type": "_HighVisButton",
+            "device_control": "Radio",
+            "geometry": {
+              "width": 110,
+              "height": 36,
+              "corner_radius": 6
+            },
+            "cosmetics": {
+              "shape": "rect"
+            },
+            "style": {
+              "active": {
+                "text_color": "#3DDC4A",
+                "rim_color": "#FF9900",
+                "inner_bg_color": "#222222",
+                "glow_intensity": 8
+              },
+              "inactive": {
+                "text_color": "#999999",
+                "rim_color": "#555555",
+                "inner_bg_color": "#2a2a2a",
+                "glow_intensity": 0
+              }
+            },
+            "interaction": {
+              "options": {
+                "ON": {
+                  "label": {
+                    "active": {
+                      "text": "RADIO"
+                    }
+                  },
+                  "selected": false
+                },
+                "OFF": {
+                  "label": {
+                    "inactive": {
+                      "text": "RADIO"
+                    }
+                  },
+                  "selected": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

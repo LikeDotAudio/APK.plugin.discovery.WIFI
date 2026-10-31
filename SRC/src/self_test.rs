@@ -67,7 +67,73 @@ pub fn self_test(depth: Depth) -> Report {
         crate::Settings::from_ini(CONFIG_INI).map(|_| ()),
     ));
 
+    report.record(Check::from_result(
+        "information_elements_read_security",
+        Depth::Own,
+        "a WPA2/WPA3 transition beacon, as bytes, reads as WPA2/WPA3-Personal on channel 6",
+        ie_vector(),
+    ));
+    report.record(Check::from_result(
+        "netlink_attributes_round_trip",
+        Depth::Own,
+        "an nl80211 BSS reply built here parses back to the same BSSID, frequency and signal",
+        bss_vector(),
+    ));
+    report.record(Check::from_result(
+        "panel_binds_only_published_leaves",
+        Depth::Own,
+        "every device_state in gui/wifi/wifi.json is a leaf the agent publishes",
+        panel_binds_published_leaves(),
+    ));
+    report.record(Check::from_result(
+        "nl80211_answers",
+        Depth::Device,
+        "the kernel's nl80211 family resolves and lists this host's interfaces",
+        crate::nl80211::Nl80211::open().and_then(|mut h| h.interfaces()).map(|_| ()).map_err(|e| e.to_string()),
+    ));
+
     report
+}
+
+fn ie_vector() -> Result<(), String> {
+    let mut v = vec![0u8, 5];
+    v.extend(b"Bench");
+    v.extend([3, 1, 6]);
+    v.extend([48, 24, 1, 0, 0, 0x0f, 0xac, 4, 1, 0, 0, 0x0f, 0xac, 4, 2, 0, 0, 0x0f, 0xac, 2, 0, 0x0f, 0xac, 8, 0x80, 0]);
+    let b = crate::ies::parse(&v);
+    let sec = crate::ies::security(&b, crate::ies::CAP_PRIVACY);
+    if b.ssid.as_deref() == Some("Bench") && b.channel == Some(6) && sec == "WPA2/WPA3-Personal" {
+        Ok(())
+    } else {
+        Err(format!("read {:?} ch {:?} as {sec}", b.ssid, b.channel))
+    }
+}
+
+fn bss_vector() -> Result<(), String> {
+    use crate::netlink::{AttrWriter, GenlMessage};
+    use crate::nl80211 as n;
+    let mut bss = AttrWriter::new();
+    bss.put(n::BSS_BSSID, &[2, 0, 0, 0, 0, 1]).put_u32(n::BSS_FREQUENCY, 5180).put_u32(n::BSS_SIGNAL_MBM, (-4200i32) as u32);
+    let mut a = AttrWriter::new();
+    a.put_nested(n::ATTR_BSS, &bss);
+    let b = n::parse_bss(&GenlMessage { cmd: n::CMD_GET_SCAN, attrs: a.bytes }).ok_or("no BSS parsed")?;
+    if n::mac_text(&b.bssid) == "02:00:00:00:00:01" && b.freq_mhz == Some(5180) && b.signal_dbm == Some(-42.0) {
+        Ok(())
+    } else {
+        Err(format!("{b:?}"))
+    }
+}
+
+fn panel_binds_published_leaves() -> Result<(), String> {
+    let panel = include_str!("../gui/wifi/wifi.json");
+    let mut missing = Vec::new();
+    for part in panel.split("\"device_state\": \"").skip(1) {
+        let key = part.split('"').next().unwrap_or_default();
+        if !crate::publish::RADIO_KEYS.contains(&key) {
+            missing.push(key.to_string());
+        }
+    }
+    if missing.is_empty() { Ok(()) } else { Err(format!("panel binds unpublished leaves: {missing:?}")) }
 }
 
 /// The four self-test topics, built. An error here is a module name that

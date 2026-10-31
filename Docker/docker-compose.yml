@@ -1,4 +1,4 @@
-# PLUGIN.WIFI — one container, one binary (apk-wifi) from the shared
+# PLUGIN.WIFI — every Wi-Fi radio and every network it hears; one container, apk-wifi, from the shared
 # plugin image. Made from PODS/POD.THICK/PLUGINS/_template by
 # PODS/POD.manager/MANAGER.Docktor/K8/new-plugin.sh (PLAN-3411.01).
 #     COMPOSE_PROFILES=discovery docker compose -f 'PODS/POD.THICK/PLUGINS/PLUGIN.WIFI/Docker/docker-compose.yml' up -d
@@ -25,13 +25,35 @@ services:
     # WHAT THIS IS, said by the container itself (PLAN-3409.01): DockTor reads
     # these with docker inspect, so its purpose and endpoint panes keep no list.
     labels:
-      audio.apk.purpose: "WIFI — say in one line what this plugin finds or does"
-      audio.apk.purpose.what: "apk-wifi on host networking: what it listens to or asks, and what it publishes."
-      audio.apk.purpose.why: "What would go unseen or undone without it."
+      audio.apk.purpose: "Wi-Fi radios and every network they hear, on the bus"
+      audio.apk.purpose.what: "apk-wifi on host networking: each radio from /sys/class/ieee80211 + rfkill and nl80211 (interface, link signal/bitrates/counters, bands, modes) under APK.audio/System/Protocols/wifi/Device/<key>; every BSS in the kernel's scan table (SSID, channel, signal, security from RSN/WPA, n/ac/ax/be) under Network/<bssid>; a fresh scan every scan_s (NET_ADMIN); scan/connect/disconnect/radio verbs on outgoing/command, through NetworkManager on the host system bus, answered on incoming/result."
+      audio.apk.purpose.why: "A bench's Wi-Fi radios, the networks around it and the link quality of every wireless node are otherwise invisible to the bus."
     command: ["apk-wifi"]
     # The node role that starts it. A service without a profile would start on
     # every node (plugin-includes.sh refuses that).
     profiles: [discovery]
+    # ROOT, WITH EVERY CAPABILITY DROPPED BUT ONE. NetworkManager's polkit
+    # policy lets root change the network without an interactive session; uid
+    # 1000 in a container has no logind session and is refused. Root here holds
+    # only what cap_add gives back (the base keeps cap_drop: ALL, read_only).
+    user: "0:0"
+    # NET_ADMIN: nl80211 TRIGGER_SCAN (src/nl80211.rs trigger_scan). Without it
+    # the plugin reads the kernel's cached scan table and says
+    # `scan cached (no CAP_NET_ADMIN ...)` in incoming/detail, and runs on.
+    cap_add: [NET_ADMIN]
+    # docker-default AppArmor denies the D-Bus `Hello` itself, so the system
+    # bus is unreachable under it (the same finding as PLUGIN.BLUETOOTH).
+    security_opt:
+      - apparmor:unconfined
+    volumes:
+      # The host's system bus, for NetworkManager (src/nm.rs). zbus finds it at
+      # the default address; absent, every read still works and the change
+      # verbs are refused with the reason.
+      - type: bind
+        source: /run/dbus/system_bus_socket
+        target: /run/dbus/system_bus_socket
+        bind:
+          create_host_path: false
 
 # Declared exactly as plugin-base.yml declares them: include: refuses one
 # resource declared two ways (plugin-includes.sh `drift`).

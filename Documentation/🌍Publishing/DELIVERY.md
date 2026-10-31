@@ -5,8 +5,10 @@
 | | |
 |---|---|
 | **Image** | `apk-plugins:local`, built once for every plugin by `PODS/POD.THICK/DISCOVERY.Engine/Docker/Dockerfile` (target `plugins`) |
-| **Binary** | `/usr/local/bin/apk-wifi` |
+| **Binaries** | `/usr/local/bin/apk-wifi` (the agent), `/usr/local/bin/apk-wifi-list` (one survey, printed) |
 | **Started by** | the engine's `Docker/docker-compose.yml` `include:` list, profile `discovery` |
+| **Runs as** | root (`user: "0:0"`) with `cap_drop: ALL` + `NET_ADMIN`, `apparmor:unconfined`, the host's `/run/dbus/system_bus_socket` bind-mounted — see the compose comments for why each |
+| **Host needs** | a Wi-Fi radio (none: the plugin lists nothing and says so); NetworkManager for the change verbs |
 | **Repository** | its own (private) GitHub repository, a submodule at `PODS/POD.THICK/PLUGINS/PLUGIN.WIFI` |
 | **CI** | every push: `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml` — `cargo test` and `clippy` on `SRC/` alone, the api-shape check, `docker compose config` |
 
