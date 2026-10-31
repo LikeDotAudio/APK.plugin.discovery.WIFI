@@ -25,6 +25,10 @@ services:
     # WHAT THIS IS, said by the container itself (PLAN-3409.01): DockTor reads
     # these with docker inspect, so its purpose and endpoint panes keep no list.
     labels:
+      # HOW THE DISCOVERY ENGINE RAISES IT (ROAD-3437 step 3A): its launch table
+      # is these two labels, equal to config.ini [wifi] raise/serves (check.sh raise-labels).
+      audio.apk.raise: "compose"
+      audio.apk.serves: "wifi"
       audio.apk.purpose: "Wi-Fi radios and every network they hear, on the bus"
       audio.apk.purpose.what: "apk-wifi on host networking: each radio from /sys/class/ieee80211 + rfkill and nl80211 (interface, link signal/bitrates/counters, bands, modes) under APK.audio/System/Protocols/wifi/Device/<key>; every BSS in the kernel's scan table (SSID, channel, signal, security from RSN/WPA, n/ac/ax/be) under Network/<bssid>; a fresh scan every scan_s (NET_ADMIN); scan/connect/disconnect/radio verbs on outgoing/command, through NetworkManager on the host system bus, answered on incoming/result."
       audio.apk.purpose.why: "A bench's Wi-Fi radios, the networks around it and the link quality of every wireless node are otherwise invisible to the bus."
