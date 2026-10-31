@@ -18,7 +18,7 @@
 use crate::survey::{NetworkView, RadioView, Snapshot};
 use crate::{ies, nl80211};
 use apkaudio_contracts::device_publish::Sighting;
-use apkaudio_contracts::device_record::DeviceRecordStatus;
+use apkaudio_contracts::device_record::{DeviceRecordExtra, DeviceRecordExtraWifiNetwork, DeviceRecordExtraWifiRadio, DeviceRecordStatus};
 use apkaudio_contracts::identity::device_id_for;
 use apkaudio_contracts::presence;
 use apkaudio_contracts::topics::{self, sanitize_segment};
@@ -249,8 +249,56 @@ pub fn network_fields(n: &NetworkView, online_since: u64) -> Vec<(String, String
     NETWORK_KEYS.iter().zip(values).map(|(k, v)| (format!("{prefix}/{k}"), v)).collect()
 }
 
-/// A radio as presence: identity is the permanent MAC.
-pub fn radio_sighting(r: &RadioView) -> Sighting {
+/// The value of the leaf named `leaf` (the last topic segment) in a field
+/// list — so a record's extra carries exactly what the private leaf says.
+fn leaf(fields: &[(String, String)], leaf: &str) -> Option<String> {
+    fields.iter().find(|(t, _)| t.rsplit('/').next() == Some(leaf)).map(|(_, v)| v.clone())
+}
+
+/// The topic segment a field list is filed under (`…/{Device|Network}/{key}/{field}`).
+fn filed_under(fields: &[(String, String)]) -> String {
+    fields.first().and_then(|(t, _)| t.rsplit('/').nth(1)).unwrap_or_default().to_string()
+}
+
+/// A radio's `extra.wifiRadio` (ROAD-3437 step 3), from its own leaves —
+/// signal, bitrates, counters and `networks_heard` left out so the record
+/// does not tick every pass.
+pub fn radio_extra(fields: &[(String, String)]) -> DeviceRecordExtraWifiRadio {
+    let get = |k: &str| leaf(fields, k);
+    DeviceRecordExtraWifiRadio {
+        key: filed_under(fields),
+        name: get("name"),
+        interface: get("interface"),
+        mac: get("mac"),
+        status: get("status"),
+        ssid: get("ssid"),
+        bssid: get("bssid"),
+        channel: get("channel"),
+        band: get("band"),
+        driver: get("driver"),
+    }
+}
+
+/// A network's `extra.wifiNetwork`, from its own leaves — signal, quality and
+/// `seen_ms_ago` left out.
+pub fn network_extra(fields: &[(String, String)]) -> DeviceRecordExtraWifiNetwork {
+    let get = |k: &str| leaf(fields, k);
+    DeviceRecordExtraWifiNetwork {
+        key: filed_under(fields),
+        ssid: get("ssid"),
+        bssid: get("bssid"),
+        channel: get("channel"),
+        band: get("band"),
+        security: get("security"),
+        standards: get("standards"),
+        oui: get("oui"),
+        heard_by: get("heard_by"),
+    }
+}
+
+/// A radio as presence: identity is the permanent MAC. `fields` are the
+/// radio's leaves this pass ([`radio_fields`]); the record's extra is them.
+pub fn radio_sighting(r: &RadioView, fields: &[(String, String)]) -> Sighting {
     let mac = r.mac();
     Sighting::new(PROTO, &mac)
         .class("Wi-Fi Radio")
@@ -258,11 +306,13 @@ pub fn radio_sighting(r: &RadioView) -> Sighting {
         .serial(&mac)
         .notes(&format!("{} {}", r.sys.phy, r.name()))
         .status(DeviceRecordStatus::Identified)
+        .extra(DeviceRecordExtra { wifi_radio: Some(radio_extra(fields)), ..Default::default() })
 }
 
 /// A heard network as presence: identity is the BSSID. Discovered, not
-/// identified — a beacon is a claim, not a confirmation.
-pub fn network_sighting(n: &NetworkView) -> Sighting {
+/// identified — a beacon is a claim, not a confirmation. Notes carry nothing
+/// that moves per pass (no signal): the record's fingerprint includes them.
+pub fn network_sighting(n: &NetworkView, fields: &[(String, String)]) -> Sighting {
     let ssid = n.beacon.ssid.clone().filter(|s| !s.is_empty()).unwrap_or_else(|| "(hidden)".into());
     Sighting::new(PROTO, &n.bssid)
         .class("Wi-Fi Access Point")
@@ -270,6 +320,7 @@ pub fn network_sighting(n: &NetworkView) -> Sighting {
         .serial(&n.bssid)
         .notes(&format!("{} ch {} {}", ies::security(&n.beacon, n.bss.capability), opt(n.bss.freq_mhz.and_then(nl80211::channel_of)), n.heard_by.join(",")))
         .status(DeviceRecordStatus::Discovered)
+        .extra(DeviceRecordExtra { wifi_network: Some(network_extra(fields)), ..Default::default() })
 }
 
 /// The presence id of a MAC that has gone.
@@ -360,8 +411,58 @@ mod tests {
         assert_eq!(get("quality_pct"), "80");
         assert_eq!(get("oui"), "10:20:30");
         assert_eq!(get("bss_type"), "ESS");
-        let s = network_sighting(&n);
+        let s = network_sighting(&n, &f);
         assert_eq!(s.device_id(), gone_id("10:20:30:40:50:60"));
+    }
+
+    /// ROAD-3437 step 3: the record's extra is the private leaves verbatim,
+    /// keyed by the segment the private tree files the thing under, and
+    /// nothing in it (or in the notes) moves with the signal.
+    #[test]
+    fn the_record_extra_is_the_leaves_verbatim_and_still_with_the_signal() {
+        let v = |f: &[(String, String)], k: &str| f.iter().find(|(t, _)| t.ends_with(&format!("/{k}"))).map(|(_, v)| v.clone());
+        let rf = radio_fields(&radio(), "active", "bench", 7);
+        let s = radio_sighting(&radio(), &rf);
+        let x = s.extra.as_ref().and_then(|e| e.wifi_radio.clone()).expect("wifiRadio");
+        assert_eq!(rf[0].0, format!("{}/name", radio_prefix(&x.key)));
+        assert_eq!(x.key, key_of("aa:bb:cc:00:11:22"));
+        for (got, k) in [
+            (&x.name, "name"), (&x.interface, "interface"), (&x.mac, "mac"), (&x.status, "status"), (&x.ssid, "ssid"),
+            (&x.bssid, "bssid"), (&x.channel, "channel"), (&x.band, "band"), (&x.driver, "driver"),
+        ] {
+            assert_eq!(got, &v(&rf, k), "wifiRadio.{k}");
+        }
+        assert_eq!((x.status.as_deref(), x.bssid.as_deref(), x.channel.as_deref()), (Some("connected"), Some("10:20:30:40:50:60"), Some("36")));
+        let mut louder = radio();
+        louder.link = Some(Station { signal_dbm: Some(-40), ..Station::default() });
+        let lf = radio_fields(&louder, "active", "bench", 7);
+        assert_eq!(serde_json::to_value(&radio_sighting(&louder, &lf).extra).unwrap(), serde_json::to_value(&s.extra).unwrap());
+
+        let ies = [0u8, 5, b'B', b'e', b'n', b'c', b'h'];
+        let mut n = NetworkView {
+            bssid: "10:20:30:40:50:60".into(),
+            bss: Bss { bssid: [0x10, 0x20, 0x30, 0x40, 0x50, 0x60], freq_mhz: Some(5180), signal_dbm: Some(-60.0), seen_ms_ago: Some(100), capability: 0x01, ies: ies.to_vec(), ..Bss::default() },
+            beacon: ies::parse(&ies),
+            heard_by: vec!["aa:bb:cc:00:11:22".into()],
+            associated: false,
+        };
+        let nf = network_fields(&n, 1);
+        let ns = network_sighting(&n, &nf);
+        let y = ns.extra.clone().and_then(|e| e.wifi_network).expect("wifiNetwork");
+        assert_eq!(nf[0].0, format!("{}/bssid", network_prefix(&y.key)));
+        assert_eq!(y.key, key_of("10:20:30:40:50:60"));
+        for (got, k) in [
+            (&y.ssid, "ssid"), (&y.bssid, "bssid"), (&y.channel, "channel"), (&y.band, "band"), (&y.security, "security"),
+            (&y.standards, "standards"), (&y.oui, "oui"), (&y.heard_by, "heard_by"),
+        ] {
+            assert_eq!(got, &v(&nf, k), "wifiNetwork.{k}");
+        }
+        assert_eq!(y.heard_by.as_deref(), Some("aa:bb:cc:00:11:22"));
+        // A later pass hears it louder and fresher: same record.
+        n.bss.signal_dbm = Some(-48.0);
+        n.bss.seen_ms_ago = Some(4000);
+        let later = network_sighting(&n, &network_fields(&n, 1));
+        assert_eq!((serde_json::to_value(&later.extra).unwrap(), later.notes.clone()), (serde_json::to_value(&ns.extra).unwrap(), ns.notes.clone()));
     }
 
     #[test]

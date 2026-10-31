@@ -299,14 +299,16 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
                 continue;
             }
             let key = publish::key_of(&mac);
-            fields.extend(publish::radio_fields(r, &scan_word, &host, arrived.since(&key, now)));
-            apk_plugin_runner::presence::seen(&publish::radio_sighting(r), Some(&publish::radio_prefix(&key)));
+            let these = publish::radio_fields(r, &scan_word, &host, arrived.since(&key, now));
+            apk_plugin_runner::presence::seen(&publish::radio_sighting(r, &these), Some(&publish::radio_prefix(&key)));
+            fields.extend(these);
             present.insert(key, mac);
         }
         for n in &snap.networks {
             let key = publish::key_of(&n.bssid);
-            fields.extend(publish::network_fields(n, arrived.since(&key, now)));
-            apk_plugin_runner::presence::seen(&publish::network_sighting(n), Some(&publish::network_prefix(&key)));
+            let these = publish::network_fields(n, arrived.since(&key, now));
+            apk_plugin_runner::presence::seen(&publish::network_sighting(n, &these), Some(&publish::network_prefix(&key)));
+            fields.extend(these);
             present.insert(key, n.bssid.clone());
         }
         // Whatever left: unsaid, its arrival forgotten. Presence's own clock
