@@ -10,13 +10,13 @@ through NetworkManager, only when asked: scan, connect, disconnect, radio on/off
 |---|---|
 | **Recipe** | `Docker/docker-compose.yml` — no Dockerfile: it runs a binary from the shared plugin image built by `PODS/POD.THICK/DISCOVERY.Engine/Docker/Dockerfile`, extending `plugin-host` in `DISCOVERY.Engine/Docker/plugin-base.yml` |
 | **Source** | `SRC/` — crate `apkaudio-wifi`, a member of the `DISCOVERY.Engine/SRC` workspace (as `members/PLUGIN.WIFI`) that also builds from this repository alone; bins `apk-wifi` (`main!(token = "wifi", run = [run_wifi_agent], panels = [wifi])`) and `apk-wifi-list` (one survey, printed, no broker) |
-| **Container** | `Plugin-WIFI`, command `apk-wifi`, **user 0:0** with `cap_drop: ALL` + `cap_add: [NET_ADMIN]`, `apparmor:unconfined` |
+| **Container** | `Plugin-WIFI`, command `apk-wifi`, **user 0:0**, `apparmor:unconfined`, the host's `/run/dbus/system_bus_socket` bound in (NetworkManager); `/sys` is the host's already — why each, in the compose file |
 | **Profile** | `discovery` |
 | **Network** | host (nl80211 is per network namespace) |
-| **Mounts** | `/run/dbus/system_bus_socket` (NetworkManager); `/sys` is the host's already |
+| **Capability** | `NET_ADMIN`, to trigger a fresh scan (`cap_drop: ALL` from the base); without it the kernel's cached scan is read and `detail` says so |
 | **Talks to** | the broker; the kernel (nl80211, sysfs); NetworkManager on the host system bus (commands only) |
 | **Bus token** | `wifi` |
-| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml` |
+| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml@sdk-v0.9` (cargo test + clippy alone, api shape, compose config) |
 
 ## On the bus
 
