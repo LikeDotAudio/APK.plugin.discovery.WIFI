@@ -169,6 +169,7 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
         Ok(s) => s,
         Err(why) => {
             eprintln!("🛑 [WIFI] {why}");
+            apk_plugin_runner::loopback::fatal(format!("config.ini: {why}"));
             return;
         }
     };
@@ -193,7 +194,7 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
                 }
                 let doc = command::answer(cmd.id.as_deref(), cmd.verb.word(), radio.as_deref(), &outcome);
                 let (topic, retain) = incoming(apkaudio_contracts::baremetal_io::LEAF_RESULT);
-                let _ = client.try_publish(topic, QoS::AtLeastOnce, retain, doc.to_string());
+                apk_plugin_runner::loopback::published(client.try_publish(topic, QoS::AtLeastOnce, retain, doc.to_string()).is_ok());
             }
         });
     }
@@ -206,7 +207,7 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
             let refuse = |client: &Client, id: Option<String>, why: String| {
                 let doc = command::answer(id.as_deref(), "?", None, &Err(why));
                 let (topic, retain) = incoming(apkaudio_contracts::baremetal_io::LEAF_RESULT);
-                let _ = client.try_publish(topic, QoS::AtLeastOnce, retain, doc.to_string());
+                apk_plugin_runner::loopback::published(client.try_publish(topic, QoS::AtLeastOnce, retain, doc.to_string()).is_ok());
             };
             for event in connection.iter() {
                 let Some(event) = apkaudio_contracts::broker_backoff::step(PROTO, &mut backoff, event, |e| {
@@ -336,7 +337,7 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
         let state = state_publications(&snap, &nm_word);
         if restate || state != last_state {
             for (topic, payload, retain) in &state {
-                let _ = client.try_publish(topic.clone(), QoS::AtLeastOnce, *retain, payload.clone());
+                apk_plugin_runner::loopback::published(client.try_publish(topic.clone(), QoS::AtLeastOnce, *retain, payload.clone()).is_ok());
             }
             if state != last_state {
                 println!("📶 [WIFI] {}", publish::detail(&snap, &nm_word));
@@ -350,6 +351,18 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The manifest the binary compiles in parses, declares the loopback port
+    /// and lists every key of config.ini's [wifi] as read (ROAD-3478).
+    #[test]
+    fn the_compiled_in_manifest_parses_and_reads_every_config_key() {
+        let manifest = apkaudio_contracts::embedded_manifest!().expect("agent.toml parses");
+        assert_eq!(manifest.name, "wifi");
+        assert_eq!(manifest.telemetry_port, 8223);
+        let config = apk_plugin_runner::ini_to_json(include_str!("../config.ini"));
+        let keys: Vec<&str> = config["wifi"].as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(manifest.unread_config_keys(keys), Some(0), "a [wifi] key nothing reads");
+    }
 
     #[test]
     fn the_compiled_in_config_parses() {

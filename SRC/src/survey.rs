@@ -215,6 +215,9 @@ pub fn survey(sys_root: &Path, nl: &mut Option<Nl80211>, trigger: bool, max_age_
         }
         match h.scan_results(i.ifindex) {
             Ok(s) => {
+                // TRAFFIC, counted for the loopback telemetry (ROAD-3478): one
+                // scan-results dump the kernel answered for this station.
+                apk_plugin_runner::loopback::packet_received();
                 scans.insert(i.ifindex, s);
             }
             Err(e) => problems.push(format!("{} scan results: {e}", i.name)),

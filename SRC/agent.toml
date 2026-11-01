@@ -1,0 +1,42 @@
+# Part of the APK.audio project — http://APK.audio — made by Anthony Kuzub
+# MIT Licence. Free, for everyone, for ever. Full text in LICENSE at the root.
+#
+# WHAT THIS AGENT IS, compiled into apk-wifi by `manifest = "agent.toml"` in
+# src/bin/apk-wifi.rs (apkaudio_contracts::embedded_manifest!, ROAD-3472 /
+# ROAD-3478). Not read at run time: the image carries the binary, not this file.
+
+[agent]
+name = "wifi"
+kind = "protocol"
+title = "Wi-Fi radios and networks"
+status = "live"
+summary = "Surveys every Wi-Fi radio on this host (sysfs + nl80211) and every network its scans hear, publishing each as a device with its own panel; commands go through NetworkManager."
+
+[telemetry]
+# GET /status and GET /telemetry on 127.0.0.1:8223 (host networking, so this
+# is the node's loopback and NODE.BareMetal's supervisor reads it). The input
+# is the host's own radios: a PACKET is one nl80211 scan-results dump the
+# kernel answered for a station interface (src/survey.rs::survey), one per
+# station per `poll_s` pass. A host with no station interface, or no nl80211,
+# stays `running`; scan triggers and sysfs reads are not counted.
+# APK_TELEMETRY_PORT moves it; 0 turns it off.
+port = 8223
+
+[config]
+# Every key of config.ini's [wifi] that code reads: raise, presence_* and
+# panels_expire_after_s by apk-plugin-runner (module_raise,
+# presence::settings_from_config, panels::expire_after_from_config); poll_s,
+# scan_s, restate_s, bss_max_age_s and sysfs_root by Settings::from_ini
+# (sysfs_root unless APK_SYSFS_ROOT overrides it). A key added there and not
+# here is counted in `unread_config_keys`.
+reads = [
+    "raise",
+    "poll_s",
+    "scan_s",
+    "restate_s",
+    "bss_max_age_s",
+    "sysfs_root",
+    "presence_protocols",
+    "presence_inactive_after_s",
+    "panels_expire_after_s",
+]

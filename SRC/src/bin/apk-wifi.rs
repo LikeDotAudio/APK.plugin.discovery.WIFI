@@ -4,4 +4,4 @@
 //! as its own container (`Plugin-WIFI`). `panels = [wifi]`: each radio
 //! presents its own panel at `APK.audio/System/Gui/Panels/wifi-<key>`.
 
-apk_plugin_runner::main!(token = "wifi", lib = apkaudio_wifi, run = [run_wifi_agent], panels = [wifi]);
+apk_plugin_runner::main!(token = "wifi", lib = apkaudio_wifi, run = [run_wifi_agent], panels = [wifi], manifest = "agent.toml");
