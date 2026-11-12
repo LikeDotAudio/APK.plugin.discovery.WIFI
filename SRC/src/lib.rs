@@ -124,7 +124,7 @@ fn state_publications(snap: &survey::Snapshot, nm: &str) -> Vec<(String, Vec<u8>
     match report.map(|r| r.on(ifaces)).and_then(|r| r.publications()) {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("⚠️  [{PROTO}] agent state not publishable: {e:?}");
+            apk_plugin_runner::elog!(warn, "⚠️  [{PROTO}] agent state not publishable: {e:?}");
             Vec::new()
         }
     }
@@ -168,7 +168,7 @@ pub fn run_wifi_agent(mqtt_host: &str, mqtt_port: u16) {
     let settings = match Settings::load() {
         Ok(s) => s,
         Err(why) => {
-            eprintln!("🛑 [WIFI] {why}");
+            apk_plugin_runner::elog!(error, "🛑 [WIFI] {why}");
             apk_plugin_runner::loopback::fatal(format!("config.ini: {why}"));
             return;
         }
