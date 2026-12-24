@@ -8,5 +8,6 @@ How to use it and how it is built.
 | Page | What |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture of PLUGIN.WIFI |
+| [INTERFACES.md](INTERFACES.md) | APK.plugin.discovery.WIFI — interfaces and deployment |
 | [SMOKE.md](SMOKE.md) | Smoke test — PLUGIN.WIFI |
 <!-- /wiki:index -->
