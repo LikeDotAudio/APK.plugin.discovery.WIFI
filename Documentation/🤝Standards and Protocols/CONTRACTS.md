@@ -74,3 +74,11 @@ IEEE 802.11 information elements (RSN, WPA, HT, VHT, HE, EHT, 802.11k/r/v); Linu
 |---|---|---|---|---|
 | `APK.audio/System/Log/wifi/{level}` | publish | no | contract `LogLine`: every line the runner or `elog!` prints | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:5`, `:273` |
 | `APK.audio/System/Problems/wifi/{key}` | publish, clear | yes | contract `ProblemRecord`: raised while a fault lasts | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:177`, `:185` |
+
+## Names in the source that are not contracts
+
+The source holds these names. Each one is not a contract, for the reason given.
+
+| Name | File and line | Why |
+|---|---|---|
+| `APK.audio/System/Protocols/wifi/Device/wifi_aa_bb_cc_00_11_22` | `SRC/src/publish.rs:376` | test value in unit test code: instance of pattern `APK.audio/System/Protocols/<protocol>/Device/<device path>` |
