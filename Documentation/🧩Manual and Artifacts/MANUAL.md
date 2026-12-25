@@ -7,7 +7,7 @@
 - A broker must run.
 - The host must use the Linux kernel with `nl80211`.
 - NetworkManager is necessary for connect, disconnect and radio commands.
-- The plugin image from the Discovery Engine must be built.
+- You must build the plugin image from the Discovery Engine.
 
 WARNING: The `radio` command switches all Wi-Fi radios of the host. `disconnect` stops the link. If you use Wi-Fi to reach this host, you can lose access.
 
@@ -61,5 +61,5 @@ The picture lists the contents of `SRC/gui/wifi/wifi.json` and `SRC/src/publish.
 ## Limits
 - With a password, the plugin makes a WPA pre-shared key profile. It does not set up enterprise (802.1X) login.
 - With a password, the plugin adds a new NetworkManager profile each time.
-- Only interfaces of type station are scanned.
+- The plugin scans only interfaces of type station.
 - A network is offline after 180 seconds without a sighting.
