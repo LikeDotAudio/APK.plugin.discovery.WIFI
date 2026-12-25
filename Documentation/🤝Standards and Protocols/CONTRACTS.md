@@ -63,3 +63,14 @@ IEEE 802.11 information elements (RSN, WPA, HT, VHT, HE, EHT, 802.11k/r/v); Linu
 
 ## Shared contracts
 `apkaudio-contracts` and `apk-plugin-runner`, tag `sdk-v2.5`. Presence records carry `extra.wifiRadio` or `extra.wifiNetwork` (`SRC/src/publish.rs:266`, `SRC/src/publish.rs:284`).
+
+## Panel manifest
+
+`gui/manifest.json` declares the family `wifi`: `tab` `9_WiFi`, `tree` `7_Device_Consoles`, `device_depth` 1 and `bim.part` `protocol/wifi`. Only radios get a panel. The template is `gui/wifi/wifi.json`.
+
+## Log lines and problem records (shared runner)
+
+| Topic | Direction | Retained | Content | Kept by (engine tree) |
+|---|---|---|---|---|
+| `APK.audio/System/Log/wifi/{level}` | publish | no | contract `LogLine`: every line the runner or `elog!` prints | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:5`, `:273` |
+| `APK.audio/System/Problems/wifi/{key}` | publish, clear | yes | contract `ProblemRecord`: raised while a fault lasts | `DISCOVERY.Engine/SRC/RUNNER/src/report.rs:177`, `:185` |
