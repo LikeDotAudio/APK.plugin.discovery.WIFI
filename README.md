@@ -16,7 +16,9 @@ through NetworkManager, only when asked: scan, connect, disconnect, radio on/off
 | **Capability** | `NET_ADMIN`, to trigger a fresh scan (`cap_drop: ALL` from the base); without it the kernel's cached scan is read and `detail` says so |
 | **Talks to** | the broker; the kernel (nl80211, sysfs); NetworkManager on the host system bus (commands only) |
 | **Bus token** | `wifi` |
-| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml@sdk-v0.9` (cargo test + clippy alone, api shape, compose config) |
+| **CI** | `.github/workflows/ci.yml` → `LikeDotAudio/APK.plugin.SDK` `plugin-ci.yml@sdk-v2.5` (cargo test + clippy alone, api shape, compose config) |
+
+**Documents**: [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
 
 ## On the bus
 
