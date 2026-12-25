@@ -6,7 +6,7 @@ Token `wifi`. Root `APK.audio/System/Protocols/wifi`.
 | Topic | Retained | Kept at |
 |---|---|---|
 | `Device/<key>/<field>` (41 fields) | no | `SRC/src/publish.rs:30` |
-| `Network/<key>/<field>` (41 fields) | no | `SRC/src/publish.rs:76` |
+| `Network/<key>/<field>` (26 fields) | no | `SRC/src/publish.rs:76` |
 | `incoming/state`, `incoming/detail`, `Agent/state` | yes | `SRC/src/lib.rs:115` |
 | `incoming/result` | no | `SRC/src/command.rs:121` |
 | `APK.audio/Discovery/wifi/<deviceId>` (presence) | yes | `SRC/src/publish.rs:301`, `SRC/src/publish.rs:315` |
