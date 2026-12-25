@@ -82,3 +82,47 @@ The source holds these names. Each one is not a contract, for the reason given.
 | Name | File and line | Why |
 |---|---|---|
 | `APK.audio/System/Protocols/wifi/Device/wifi_aa_bb_cc_00_11_22` | `SRC/src/publish.rs:376` | test value in unit test code: instance of pattern `APK.audio/System/Protocols/<protocol>/Device/<device path>` |
+
+## Field names
+Device leaves (`SRC/src/publish.rs:30`): `name`, `model`, `device_class`, `status`, `adapter`, `interface`, `interfaces`, `mac`, `iface_mac`, `driver`, `bus`, `hardware_id`, `product`, `mode`, `operstate`, `ssid`, `bssid`, `frequency_mhz`, `channel`, `band`, `width`, `tx_power_dbm`, `signal_dbm`, `signal_avg_dbm`, `tx_bitrate_mbps`, `rx_bitrate_mbps`, `tx_mcs`, `rx_bytes`, `tx_bytes`, `tx_retries`, `tx_failed`, `connected_s`, `inactive_ms`, `bands`, `modes`, `rfkill`, `networks_heard`, `scan`, `host`, `last_online`, `online_since`.
+
+Network leaves (`SRC/src/publish.rs:76`): `bssid`, `ssid`, `hidden`, `frequency_mhz`, `channel`, `band`, `signal_dbm`, `quality_pct`, `seen_ms_ago`, `security`, `akm`, `pairwise`, `group`, `pmf`, `standards`, `wps`, `roaming`, `country`, `beacon_interval_tu`, `capability`, `bss_type`, `oui`, `heard_by`, `associated`, `last_online`, `online_since`.
+
+Every value is text. `last_online` of a heard device holds the shared "online now" word (`presence::ONLINE_NOW`); `online_since` is Unix seconds (`SRC/src/publish.rs:202`). `capability` is `0x` and four hex digits, `bss_type` is `ESS` or `IBSS`, `oui` is the first eight characters of the BSSID (`SRC/src/publish.rs:240`). Only changed leaves are sent between restatements (`SRC/src/lib.rs:331`); a new broker connection restates all (`SRC/src/lib.rs:222`).
+
+## Control payloads and command behaviour
+| Contract | Kept at |
+|---|---|
+| `Control/Scan` and `Control/Disconnect` take any payload; `Control/Radio` takes `on`, `true`, `1`, `enable`, `enabled`, `off`, `false`, `0`, `disable`, `disabled`, and otherwise toggles | `SRC/src/command.rs:52`, `SRC/src/command.rs:84` |
+| Answers are sent with QoS 1; a queue of 8 commands; a full queue answers `verb` `?` and `error` `busy: too many commands waiting` | `SRC/src/lib.rs:184`, `SRC/src/lib.rs:197`, `SRC/src/lib.rs:236` |
+| `scan` without NetworkManager starts an nl80211 scan on the next pass; `connect`, `disconnect` and `radio` are refused | `SRC/src/lib.rs:146`, `SRC/src/lib.rs:150` |
+| `connect` without `psk` activates a saved profile for the SSID; with `psk` (or no profile) it adds one with `key-mgmt` `wpa-psk` | `SRC/src/nm.rs:108`, `SRC/src/nm.rs:125` |
+| D-Bus calls: `Version`, `WirelessEnabled`, `GetDeviceByIpIface`, `RequestScan`, `Disconnect`, `ListConnections`, `GetSettings`, `ActivateConnection`, `AddAndActivateConnection` | `SRC/src/nm.rs:44` to `SRC/src/nm.rs:131` |
+
+## Kernel interfaces
+| Contract | Kept at |
+|---|---|
+| nl80211 commands `GET_WIPHY` (split dump), `GET_INTERFACE`, `GET_STATION`, `GET_SCAN`, `TRIGGER_SCAN` (wildcard SSID) | `SRC/src/nl80211.rs:20`, `SRC/src/nl80211.rs:345` to `:375` |
+| Netlink reply timeout 5 s | `SRC/src/netlink.rs:40` |
+| `class/rfkill/*/{type,name,soft,hard}`, `class/ieee80211/*/{index,macaddress,device}`, `class/net/*/{phy80211,address,operstate}` | `SRC/src/sysfs.rs:76`, `SRC/src/sysfs.rs:93` |
+| Host name from `/proc/sys/kernel/hostname` | `SRC/src/lib.rs:88` |
+
+## Container and build
+| Contract | Kept at |
+|---|---|
+| Compose project `apk-audio`, `x-apk-plugin: true`, extends `plugin-host` of `DISCOVERY.Engine/Docker/plugin-base.yml`, command `apk-wifi` | `Docker/docker-compose.yml:13`, `:17`, `:21`, `:35` |
+| Labels `audio.apk.raise`, `audio.apk.serves`, `audio.apk.purpose`, `.purpose.what`, `.purpose.why` | `Docker/docker-compose.yml:30` |
+| Volumes `apk-audio-logs` (bound to `${APKAUDIO_REPO:-${PWD}}/Documentation/LOGS`) and `apk-audio-mac-lookup-cache` | `Docker/docker-compose.yml:64` |
+| Binaries `apk-wifi`, `apk-wifi-list` | `SRC/Cargo.toml:24` |
+| `[agent]` `name` `wifi`, `kind` `protocol`; `[config] reads` lists the read keys | `SRC/agent.toml:8`, `SRC/agent.toml:32` |
+| CI calls `APK.plugin.SDK` `plugin-ci.yml@sdk-v2.5` | `.github/workflows/ci.yml:5` |
+
+`apk-wifi-list` prints `topic = value` lines on standard output and the detail line on standard error. `--scan` asks for a scan and waits 6 s (`SRC/src/bin/apk-wifi-list.rs:16`).
+
+## Panel template and self test
+`gui/wifi/wifi.json` binds 40 `device_state` leaves of the radio leaf set and the `device_control` names `Scan`, `Disconnect`, `Radio`. The self test checks that each bound leaf is published (`SRC/src/self_test.rs:127`).
+
+Self test checks (`SRC/src/self_test.rs:50`): `landing_spots_build`, `config_section_still_names_this_module`, `the_compiled_in_config_parses`, `information_elements_read_security`, `netlink_attributes_round_trip`, `panel_binds_only_published_leaves`, and at device depth `nl80211_answers`.
+
+## Audit coverage
+Line-by-line audit of 2026-12-24. Read: `Docker/docker-compose.yml`, `SRC/Cargo.toml`, `SRC/agent.toml`, `SRC/config.ini`, `SRC/gui/manifest.json`, `.github/workflows/ci.yml`, `.gitignore`, all of `SRC/src/` (blank, brace-only, import and whole-line comment lines were filtered out; `#[cfg(test)]` modules were not read). `SRC/gui/wifi/wifi.json` was read by its structure and keys, not line by line. Not read: `README.md`, and the shared runner and contracts crates (other repositories).
